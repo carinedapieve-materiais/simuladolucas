@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8" />
+  <title>Materiais de Construção - Estudo</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <style>
+    body { font-family: Arial, sans-serif; margin: 20px; }
+    .hidden { display: none; }
+    button { margin: 5px; padding: 10px; }
+    .question { margin-bottom: 15px; }
+    .option-label { cursor: pointer; }
+    #resultado p { margin: 6px 0; }
+  </style>
+</head>
+<body>
+  <h1>Materiais de Construção - Professor Lucas Krug - Estudo</h1>
+
+  <div id="home">
+    <h3>Selecione um conteúdo:</h3>
+    <div id="topics"></div>
+  </div>
+
+  <div id="quiz" class="hidden">
+    <h3 id="quiz-title"></h3>
+    <form id="quiz-form"></form>
+    <button id="corrigir" type="button">Corrigir</button>
+    <div id="resultado"></div>
+    <button id="voltar" type="button" class="hidden">Voltar</button>
+  </div>
+
+  <script>
+    // Lista de tópicos (botões)
+    const topics = [
+      "07 - Concreto e constituintes",
+      "08 - Propriedades concreto endurecido",
+      "09 - Preparo lançamento e cura",
+      "10 - Dosagem de concreto Método ABCP",
+      "14 - Durabilidade corrosão e alcali agregado",
+      "15 - Adicoes e Aditivos para concreto",
+      "16 - Concretos Especiais",
+      "17 - Argamassas"
+    ];
+
+    // Banco de questões. Observação: usamos template strings (backticks) para permitir que os enunciados
+    // tenham quebras de linha sem gerar erro de sintaxe.
+    const questionsBank = {
+      "07 - Concreto e constituintes": [
+        { q: `O concreto é definido como:`, options: [
+          "Mistura de areia, argila, água e gesso.",
+          "Mistura de cimento Portland, agregados e água, formando bloco monolítico após hidratação.",
+          "Mistura de cimento com aditivos, formando material pronto para uso sem agregados.",
+          "Material cerâmico formado pela queima de minerais calcinados a 1500ºC."
+        ], correct: 1 },
+
+        { q: `Assinale a alternativa correta sobre o papel do cimento no concreto:`, options: [
+          "Atua como agregado miúdo, melhorando o empacotamento.",
+          "Age apenas como enchimento, sem propriedades aglomerantes.",
+          "Em contato com a água, hidrata-se e forma uma pasta que envolve e adere aos agregados.",
+          "Atua apenas aumentando a resistência à tração do concreto."
+        ], correct: 2 },
+
+        { q: `O que diferencia o agregado miúdo do graúdo?`, options: [
+          "A cor.",
+          "A densidade relativa.",
+          "O tamanho das partículas em relação a 4,75mm.",
+          "O tipo de rocha de origem."
+        ], correct: 2 },
+
+        { q: `Complete a sequência da formação dos materiais: Cimento + água = _______ ; areia = _______ ; brita = _______`, options: [
+          "Pasta – Argamassa – Concreto",
+          "Argamassa – Pasta – Concreto",
+          "Concreto – Pasta – Argamassa",
+          "Argamassa – Concreto – Pasta"
+        ], correct: 0 },
+
+        { q: `Em relação à relação água/cimento (a/c), assinale a correta:`, options: [
+          "Quanto maior a a/c, maior a resistência e menor a porosidade.",
+          "Quanto menor a a/c, maior a resistência, menor a permeabilidade e maior a durabilidade.",
+          "A relação a/c não interfere na durabilidade do concreto.",
+          "A relação a/c só afeta o concreto no estado fresco."
+        ], correct: 1 },
+
+        { q: `Sobre o concreto armado, é correto afirmar:`, options: [
+          "É formado por aço e cimento queimado, sem agregados.",
+          "O aço é utilizado para melhorar a compressão, já que o concreto resiste mal a esse esforço.",
+          "O aço é utilizado para resistir aos esforços de tração, enquanto o concreto resiste à compressão.",
+          "O concreto armado perde resistência com o tempo devido à hidratação contínua."
+        ], correct: 2 },
+
+        { q: `Sobre composição e características dos agregados:\n( ) Agregados ocupam de 60 a 80% do volume do concreto.\n( ) Agregados angulosos aumentam a trabalhabilidade e diminuem a necessidade de água.\n( ) Agregados arredondados proporcionam maior fluidez ao concreto.\n( ) Os agregados são inertes e não reagem quimicamente com o cimento.\n\nAssinale a alternativa correta:`, options: [
+          "V – F – V – V",
+          "V – V – F – F",
+          "V – F – V – F",
+          "F – V – V – F"
+        ], correct: 2 },
+
+        { q: `A matriz do concreto fresco corresponde:`, options: [
+          "Apenas aos agregados miúdos.",
+          "À pasta do cimento mais os vazios de ar.",
+          "Ao conjunto agregado graúdo + argamassa.",
+          "Ao volume do concreto após endurecido."
+        ], correct: 1 },
+
+        { q: `Trabalhabilidade é definida como:`, options: [
+          "A resistência do concreto após 28 dias.",
+          "A facilidade de transporte, lançamento e adensamento sem perda de homogeneidade.",
+          "A quantidade de cimento por metro cúbico.",
+          "A resistência à abrasão de pisos."
+        ], correct: 1 },
+
+        { q: `Sobre fatores que influenciam a trabalhabilidade, assinale a INCORRETA:`, options: [
+          "Relação água/mistura seca.",
+          "Granulometria e forma dos agregados.",
+          "Tipo e finura do cimento.",
+          "Resistência à compressão do concreto endurecido."
+        ], correct: 3 },
+
+        { q: `Indique a alternativa que corresponde a um ensaio de consistência:`, options: [
+          "Ensaio de VeBe",
+          "Ensaio de compressão axial",
+          "Ensaio de módulo de elasticidade",
+          "Ensaio de absorção capilar"
+        ], correct: 0 },
+
+        { q: `No ensaio de abatimento do tronco de cone (slump), mede-se:`, options: [
+          "A velocidade de hidratação do cimento.",
+          "A fluidez do concreto pelo diâmetro espalhado após vibração.",
+          "A diferença de altura entre o molde e a amostra moldada após a retirada do cone.",
+          "A perda de água por evaporação."
+        ], correct: 2 },
+
+        { q: `(V/F) Sobre segregação e exsudação:\n( ) Segregação é a separação dos componentes, com brita descendo e argamassa subindo.\n( ) Exsudação é a subida excessiva de água para a superfície.\n( ) Ambas prejudicam a resistência do concreto.\n( ) Ambas são desejáveis em concretos muito secos.\nMarque a correta:`, options: [
+          "V – V – V – F",
+          "V – F – V – F",
+          "F – V – F – V",
+          "V – V – F – F"
+        ], correct: 0 },
+
+        { q: `Em relação ao adensamento, assinale a correta:`, options: [
+          "Aumenta a quantidade de vazios e reduz a resistência.",
+          "Remove ar aprisionado e torna o concreto mais denso e resistente.",
+          "Só deve ser feito em concretos auto adensáveis.",
+          "É opcional quando há muita água na mistura."
+        ], correct: 1 },
+
+        { q: `Retratação plástica ocorre:`, options: [
+          "No concreto endurecido, devido à dissolução de aluminatos.",
+          "Nas primeiras horas, pela perda rápida de água na superfície.",
+          "Após 28 dias, quando a peça entra em serviço.",
+          "Apenas em dias de baixa temperatura."
+        ], correct: 1 },
+
+        { q: `A retração térmica tem relação com:`, options: [
+          "Perda de água por evaporação capilar.",
+          "Variações dimensionais devido ao calor da hidratação e posterior resfriamento.",
+          "Entrada de íons cloreto no concreto.",
+          "Mudança de granulometria dos agregados."
+        ], correct: 1 },
+
+        { q: `(V/F) Sobre propriedades do concreto endurecido:\n( ) Resistência depende da idade.\n( ) Quanto menor a relação a/c, maior a resistência.\n( ) Durabilidade depende da permeabilidade.\n( ) C-S-H é produto resultante da hidratação dos silicatos do cimento.\nSequência correta:`, options: [
+          "V – V – V – V",
+          "V – V – F – V",
+          "F – V – V – F",
+          "V – F – V – V"
+        ], correct: 0 },
+
+        { q: `Qual das alternativas apresenta corretamente um fator que reduz a trabalhabilidade?`, options: [
+          "Aumento de água",
+          "Agregado mais arredondado",
+          "Agregado mais anguloso",
+          "Uso de superplastificante"
+        ], correct: 2 },
+
+        { q: `O C-S-H é responsável principalmente:`, options: [
+          "Pela resistência mecânica do concreto endurecido.",
+          "Pelas reações expansivas de aluminatos.",
+          "Pela coloração final do concreto.",
+          "Pelo aumento da exsudação."
+        ], correct: 0 },
+
+        { q: `Em relação às deformações, associe:\nRetração plástica\nRetração química\nRetração hidráulica\nRetração autógena\nRetração térmica\n( ) Evaporação da água nos poros menores após endurecimento.\n( ) Perda inicial de água por exsudação, antes do fim da pega.\n( ) Redução de volume pelos produtos gerados na hidratação.\n( ) Contração por migração da água capilar para o C-S-H.\n( ) Dilatação pelo calor da hidratação seguida de resfriamento.\nAssinale a alternativa correta:`, options: [
+          "3 – 1 – 2 – 4 – 5",
+          "4 – 5 – 1 – 2 – 3",
+          "3 – 1 – 4 – 2 – 5",
+          "1 – 3 – 2 – 4 – 5"
+        ], correct: 0 },
+
+        { q: `Qual das alternativas descreve corretamente a perda de trabalhabilidade?`, options: [
+          "O concreto ganha água com o tempo.",
+          "O concreto perde fluidez devido à hidratação inicial e às condições ambientais.",
+          "É um fenômeno que ocorre apenas depois do endurecimento.",
+          "Ocorre somente em concretos muito secos."
+        ], correct: 1 },
+
+        { q: `A dosagem do concreto consiste em:`, options: [
+          "Determinar a resistência do aço.",
+          "Escolher apenas a quantidade de cimento por m³.",
+          "Proporcionar corretamente todos os materiais para equilíbrio entre resistência, durabilidade e custo.",
+          "Determinar apenas a relação água/cimento."
+        ], correct: 2 }
+      ],
+
+      "08 - Propriedades concreto endurecido": [],
+      "09 - Preparo lançamento e cura": [],
+      "10 - Dosagem de concreto Método ABCP": [],
+      "14 - Durabilidade corrosão e alcali agregado": [],
+      "15 - Adicoes e Aditivos para concreto": [],
+      "16 - Concretos Especiais": [],
+      "17 - Argamassas": []
+    };
+
+    // Elementos do DOM
+    const topicsDiv = document.getElementById("topics");
+    const home = document.getElementById("home");
+    const quiz = document.getElementById("quiz");
+    const quizTitle = document.getElementById("quiz-title");
+    const quizForm = document.getElementById("quiz-form");
+    const corrigirBtn = document.getElementById("corrigir");
+    const resultado = document.getElementById("resultado");
+    const voltarBtn = document.getElementById("voltar");
+
+    // Cria botões de tópicos
+    topics.forEach(t => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.textContent = t;
+      btn.addEventListener('click', () => abrirQuiz(t));
+      topicsDiv.appendChild(btn);
+    });
+
+    function abrirQuiz(topic) {
+      home.classList.add("hidden");
+      quiz.classList.remove("hidden");
+      quizTitle.textContent = topic;
+      quizForm.innerHTML = "";
+      resultado.innerHTML = "";
+      voltarBtn.classList.add("hidden");
+
+      const questions = questionsBank[topic] || [];
+
+      if (questions.length === 0) {
+        quizForm.innerHTML = `<p>Este tópico ainda não contém questões.</p>`;
+        return;
+      }
+
+      questions.forEach((item, index) => {
+        const div = document.createElement("div");
+        div.className = "question";
+        // usa template string para o enunciado para preservar quebras de linha
+        const enunciado = document.createElement('div');
+        enunciado.innerHTML = `<strong>${index+1}. ${item.q.replace(/\n/g, '<br>')}</strong>`;
+        div.appendChild(enunciado);
+
+        item.options.forEach((op, i) => {
+          const id = `q${index}_opt${i}`;
+          const label = document.createElement('label');
+          label.className = 'option-label';
+          label.htmlFor = id;
+          label.innerHTML = `<input id="${id}" type='radio' name='q${index}' value='${i}'> ${op}`;
+          div.appendChild(label);
+          div.appendChild(document.createElement('br'));
+        });
+
+        quizForm.appendChild(div);
+      });
+    }
+
+    corrigirBtn.addEventListener('click', () => {
+      const topic = quizTitle.textContent;
+      const questions = questionsBank[topic] || [];
+      let acertos = 0;
+      const total = questions.length;
+      resultado.innerHTML = "";
+
+      questions.forEach((item, index) => {
+        const marked = document.querySelector(`input[name='q${index}']:checked`);
+        const user = marked ? Number(marked.value) : -1;
+        const correct = item.correct;
+
+        if (user === correct) acertos++;
+
+        const corretaText = item.options[correct] || '---';
+        const status = (user === correct) ? '✔ Acertou' : '✘ Errou';
+
+        const p = document.createElement('p');
+        p.innerHTML = `<strong>${index+1}.</strong> Resposta correta: ${corretaText}<br>${status}`;
+        resultado.appendChild(p);
+      });
+
+      const resumo = document.createElement('h4');
+      resumo.textContent = `Resultado: ${acertos} de ${total} acertos`;
+      resultado.insertBefore(resumo, resultado.firstChild);
+
+      voltarBtn.classList.remove('hidden');
+    });
+
+    voltarBtn.addEventListener('click', () => {
+      quiz.classList.add('hidden');
+      home.classList.remove('hidden');
+    });
+  </script>
+</body>
+</html>
